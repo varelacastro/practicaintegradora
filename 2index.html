@@ -1,0 +1,274 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<title>BRINCA LA KK</title>
+
+<style>
+    body {
+        /*CSS*/
+        margin: 0;
+        padding: 0;
+        background: #fa65fa;
+        font-family: 'Times New Roman', Times, serif;
+        display: flex;
+        flex-direction: column;
+        align-items: center;
+        padding-top: 30px;
+        user-select: none;
+    }
+    /* INICIO  */
+    #pantallaInicio {
+        position: absolute;
+        inset: 0;
+        background: rgba(0,0,0,0.45);
+        display: flex;
+        flex-direction: column;
+        align-items: center;
+        justify-content: center;
+        color: white;
+        font-size: 35px;
+        font-weight: bold;
+        z-index: 5;
+    }
+
+    #botonInicio {
+        margin-top: 15px;
+        padding: 10px 24px;
+        font-size: 18px;
+        background: #0277bd;
+        border: none;
+        color: black;
+        border-radius: 8px;
+        cursor: pointer;
+    }
+
+    #botonInicio:hover {
+        background: #015a8c;
+    }
+    #juego {
+        width: 850px;
+        height: 500px;
+        border: 3px solid #111111;
+        background: #f7fcff;
+        position: relative;
+        overflow: hidden;/*oculta lo que sale del cuadro*/
+    }
+    #perrito {
+        width: 90px;
+        height: 90px;
+        background: url('perro.png') center/cover;
+        position: absolute;
+        bottom: 20px;
+        left: 40px;
+    }
+    #obstaculo1 {
+        width: 60px;
+        height: 60px;
+        background: url('kk.jpg') center/cover;
+        position: absolute;
+        bottom: 20px;
+        left: 700px; 
+    }
+    #obstaculo2 {
+        width: 60px;
+        height: 60px;
+        background: url('kk.jpg') center/cover;
+        position: absolute;
+        bottom: 20px;
+        left: 900px; 
+    }
+
+    #puntuacion {
+        margin-top: 10px;
+        text-align: center;
+        font-size: 20px;
+        font-weight: bold;
+        color: #01579b;
+    }
+    #mensaje {
+        margin-top: 5px;
+        font-size: 18px;
+        font-weight: bold;
+        color: #004d6e;
+    }
+    #pantallaFinal {
+        position: absolute;
+        inset: 0;
+        background: rgba(0,0,0,0.4);
+        display: none;
+        flex-direction: column;
+        align-items: center;
+        justify-content: center;
+        color: rgb(235, 14, 14);
+        font-size: 30px;
+        font-weight: bold;
+    }
+
+    #btnReiniciar {
+        margin-top: 10px;
+        padding: 8px 20px;
+        font-size: 16px;
+        border-radius: 8px;
+        border: none;
+        background-color: #0288d1;
+        color: white;
+        cursor: pointer;
+    }
+</style>
+</head>
+
+<body>
+
+<div id="juego">
+     <!-- INICIO -->
+     <div id="pantallaInicio">
+      BRINCA LA KK
+        <button id="botonInicio">Iniciar Juego</button>
+    </div>
+
+    <div id="perrito"></div>
+    <div id="obstaculo1"></div>
+    <div id="obstaculo2"></div>
+
+    <div id="pantallaFinal">
+        GAME OVER!
+        <button id="btnReiniciar">Reiniciar</button>
+    </div>
+</div>
+
+<div id="puntuacion">Puntuación: <span id="puntuacion">0</span></div>
+<div id="mensaje">¡SALTA! ¡EVITA LA KK!</div>
+
+<script>
+    const perrito = document.getElementById("perrito");
+    const obstaculo1 = document.getElementById("obstaculo1");
+    const obstaculo2 = document.getElementById("obstaculo2");
+    const pantallaFinal = document.getElementById("pantallaFinal");
+    const puntuacionSpan = document.getElementById("puntuacion");
+
+    let saltando = false;
+    let perritoAltura = 20;
+    let puntuacion = 0;
+    let juegoActivo = true;
+
+    // HACE QUE SALTE 
+    document.addEventListener("keydown", (e) => {
+        if ((e.key === " " || e.key === "ArrowUp") && !saltando) {
+            saltar();
+        }
+    });
+    
+    // FUNCIÓN DE SALTO
+    function saltar() {
+        saltando = true;
+        let subir = setInterval(() => {
+            if (perritoAltura >= 140) {
+                clearInterval(subir);
+
+                let bajar = setInterval(() => {
+                    if (perritoAltura <= 20) {
+                        clearInterval(bajar);
+                        saltando = false;
+                    }
+                    perritoAltura -= 5;
+                    perrito.style.bottom = perritoAltura + "px";
+                }, 20);
+            }
+            perritoAltura += 4;
+            perrito.style.bottom = perritoAltura + "px";
+        }, 20);
+    }
+
+    // OBSTÁCULO 1 MOVIMIENTO
+    function moverObstaculo1() {
+        let pos1 = 700;
+
+        let timer1 = setInterval(() => {
+            if (!juegoActivo) {
+                clearInterval(timer1);
+                return;
+            }
+
+            pos1 -= 5;
+            obstaculo1.style.left = pos1 + "px";
+        // REINICIO DEL OBSTÁCULO 1 CUANDO SALE
+
+            if (pos1 < -80) {
+                pos1 = 700;
+                puntuacion++;
+                puntuacionSpan.textContent = puntuacion;
+            }
+           // CHOQUE 
+            if (pos1 > 40 && pos1 < 110 && perritoAltura < 70) {
+
+                finJuego();
+                clearInterval(timer1);
+            }
+
+        }, 20);
+    }
+
+    // OBSTÁCULO 2
+    function moverObstaculo2() {
+        let pos2 = 950;
+
+        let timer2 = setInterval(() => {
+            if (!juegoActivo) {
+                clearInterval(timer2);
+                return;
+            }
+
+            pos2 -= 5;
+            obstaculo2.style.left = pos2 + "px";
+        // REINICIO DEL OBSTÁCULO 2 CUANDO SALE
+
+            if (pos2 < -90) {
+                pos2 = 900 + Math.floor(Math.random() * 300);
+                puntuacion++;
+                puntuacionSpan.textContent = puntuacion;
+            }
+          //  CHOQUE
+            if (pos2 > 40 && pos2 < 110 && perritoAltura < 70) {
+                finJuego();
+                clearInterval(timer2);
+            }
+
+        }, 20);
+    }
+
+    function finJuego() {
+        juegoActivo = false;
+        pantallaFinal.style.display = "flex";
+    }
+    /*  BOTÓN INICIAR */
+    document.getElementById("botonInicio").addEventListener("click", () => {
+        pantallaInicio.style.display = "none";
+        juegoActivo = true;
+        puntuacion = 0;
+        puntuacionSpan.textContent = "0";
+
+        moverObstaculo1();
+        moverObstaculo2();
+    });
+
+    // REINICIAR
+    document.getElementById("btnReiniciar").addEventListener("click", () => {
+        puntuacion = 0;
+        puntuacionSpan.textContent = "0";
+        perritoAltura = 20;
+        perrito.style.bottom = "20px";
+        obstaculo1.style.left = "700px";
+        obstaculo2.style.left = "1000px";
+        juegoActivo = true;
+        pantallaFinal.style.display = "none";
+
+        moverObstaculo1();
+        moverObstaculo2();
+    });
+
+    
+</script>
+
+</body>
+</html>
